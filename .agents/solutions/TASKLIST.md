@@ -57,12 +57,7 @@ This document serves as the master tasklist and historical log for the project, 
 ## Phase 3: "Crazy Good" Future Integrations (Pending Development)
 *Upcoming features targeting extreme interactivity and advanced functionality.*
 
-- [x] **3Blue1Brown Engine Integration**
-  - [x] Investigated Manim / web canvas equivalents for browser-native math animation.
-  - [x] Built a self-contained Canvas 2D mini-engine (`injectMathCanvas()`) with three animation phases: bezier path tracer (matching existing wire aesthetic), typewriter equation writer, and superellipse morph (square ↔ circle). Zero dependencies — vanilla Canvas 2D + rAF only.
-  - [x] Added `hub-math` standalone node to the viewport graph, floating above center. Wired with a violet Bezier wire (matching the gold/steel-blue system for other hubs).
-  - [x] API hook built in: `window._mathResult = { text: '...' }` replaces the equation in the typewriter phase. Drop any API response into it and the canvas transitions to show the result.
-  - [x] RAF loop is stopped cleanly on `exitWorkingsMode()`.
+- [x] ~~**3Blue1Brown Engine Integration**~~ *(Removed per user request to clean up layout)*
 
 - [ ] **Voice Recognition Integration**
   - [ ] Request and manage microphone permissions via browser APIs.
@@ -170,5 +165,32 @@ This document serves as the master tasklist and historical log for the project, 
   - Simplifying verbose DOM `createElement`/`appendChild` chains into `innerHTML` template strings in `src/script.js`.
   - Removing redundant `.close` and cancel click listeners across dialog initializers in `src/script.js`.
   - Replacing hand-rolled `HH:MM:SS` string padding in `updateScreen()` with `toLocaleTimeString('en-GB')`.
-- **Rationale:** Eliminate over-engineering bloat, enforce a single source of truth for node definitions, remove unnecessary runtime physics loops during viewport pan/zoom, and utilize native HTML5 dialog form-submit behaviors.
 
+
+## .session — 2026-08-25 02:50 IST
+- **Date & Time:** 2026-08-25 02:50 IST
+- **Action:**
+  - Added explicit click handlers for `Cancel` and `OK` buttons across all `.cs-dialog` windows (`new-game-dialog`, `options-dialog`, `quit-dialog`) so clicking `Cancel` closes the dialog cleanly.
+  - Adjusted certificate grid launcher math: moved `hub-certs` to `y: -0.85vh`, shifting all 6 certificate cards cleanly into the top-right space far above `hub-opt`.
+  - Removed Spotify album widgets (`node-opt-music` and 15 album grandchild nodes) from `src/index.html` and `src/script.js`.
+- **Rationale:** Resolve dialog cancel button click handler regression, eliminate unnecessary Spotify widget bloat, and fix certificate node cluster vertical spacing.
+
+## .session — 2026-08-31 02:20 IST
+- **Date & Time:** 2026-08-31 02:20 IST
+- **Action:** Updated the project showcase list in `src/index.html` with current GitHub repositories from `000wahab000` researched via `/last30days`.
+  - Added new active projects: `Evolution`, `UrbanFloodNowcasting`, `Draw-C-Ai`, `LLM`, `Research_Labs`, and `Refino`.
+  - Replaced generic profile URLs with direct, exact repository URLs for all 13 projects.
+  - Synchronized server item counter from `Servers (8)` to `Servers (13)`.
+- **Rationale:** Refresh portfolio project listings to reflect real, active GitHub repositories and accurate tech stacks.
+
+
+
+
+
+## Session 2026-10-07: three-layer portfolio, slice 1 (Claude orchestrator + Sonnet/Haiku workers)
+- Layer 1 resume landing (`#resume-layer`): HTML copy of the LaTeX resume, `src/resume.pdf` download, CSS-3D tilt, pack-into-CS-card morph, card flip, `#card`/`#web` hashes. The intro video now plays only on Enter (`enterWeb`) and waits for `ended`, replacing the fixed 5.1s timer.
+- Layer 2 Field Manual v1: `src/manual.js` + `src/manual.css`, lazy-loaded from the resume bar or `#manual`. It's a booklet built from the resume DOM; original text only, no CS names or art.
+- Fixes: `okJson` (rate-limit errors no longer cached), rAF-coalesced `drawWires`, lazy cert images, mobile width for issues/certs dialogs, `100dvh`, lining numerals on the resume.
+- CI: `node -c src/script.js` gate in deploy.yml.
+- TODO: phone gyro tilt; drag-to-pack gesture; test the manual's inner spreads and page turns by hand; escape the pre-existing `innerHTML` from GitHub/LeetCode data; compress background.png and the cert PNGs; layer switcher from layer 3 back to 1/2.
+- 2026-10-07 (later): user asked for the resume itself to be the card. Removed the separate CS card, Pack and Enter. Now drag/swipe (or Flip / f key) spins the sheet in 3D; the back is a CS panel with a yellow handwritten note ending ':D', and 2.4s later the CS menu opens. Phones: bottom-sticky bar, horizontal swipe flips.

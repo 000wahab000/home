@@ -23,3 +23,37 @@ Rules:
 - No boilerplate nobody asked for.
 - Deletion over addition. Boring over clever. Fewest files possible.
 - Shortest working diff wins, but only once you understand the problem. The smallest change in the wrong place isn't lazy, it's a second bug.
+
+# Compound Engineering Loop
+
+Every task runs this 4-stage cycle. No skipping.
+
+## 1. Plan (understand before touching)
+- Read the task. Trace the real execution path end-to-end.
+- Check `.agents/solutions/` for a prior recipe before writing any new code.
+- Check `agent_fuckups.md` for a prior incident on this function or pattern.
+- State what you'll change and why in one sentence before you touch anything.
+
+## 2. Implement (minimum viable diff)
+- Climb the ponytail ladder above. Stop at the first rung that holds.
+- One file at a time. Run `node -c src/script.js` after every JS edit.
+
+## 3. Review (verify, not vibe)
+- Confirm zero regressions in sibling callers (grep the function name).
+- Check the browser visually if HTML/CSS changed.
+- Never mark a task done before a passing syntax check.
+
+## 4. Compound (capture so the next task is faster)
+- If the fix took > 5 minutes to figure out: add a recipe to `.agents/solutions/<topic>.md`.
+  - Format: problem statement → root cause → solution (code snippet) → gotchas.
+- If a tool or agent made a mistake: append to `agent_fuckups.md`.
+- Log the session action to `TASKLIST.md` under the current `.session` block.
+
+## Knowledge locations
+| What | Where |
+|---|---|
+| Project rules & workflow | `.agents/AGENTS.md` (this file) |
+| Past agent mistakes | `.agents/agent_fuckups.md` |
+| Reusable solution recipes | `.agents/solutions/*.md` |
+| Historical session log | `TASKLIST.md` |
+

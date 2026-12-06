@@ -1,3 +1,5 @@
+function okJson(r) { if (!r.ok) throw new Error(r.status); return r.json(); }
+
 function initOptionsDialog() {
     const dialog = document.getElementById('options-dialog');
     if (!dialog) return null;
@@ -10,8 +12,6 @@ function initOptionsDialog() {
         'misty':      'images/Misty.jpg',
         'dusty':      'images/Dusty.jpg'
     };
-    var FILTER_CLASSES = ['filter-none', 'filter-orange', 'filter-yellow', 'filter-ltblue', 'filter-green'];
-
     var previewImg = dialog.querySelector('#spraypaint-preview-img');
     var imgSelect  = dialog.querySelector('#spraypaint-image');
     var filterSel  = dialog.querySelector('#spraypaint-filter');
@@ -22,8 +22,7 @@ function initOptionsDialog() {
         if (!previewImg) return;
         var src = SPRAY_IMAGES[imgSelect.value] || '';
         previewImg.style.backgroundImage = src ? 'url("' + src + '")' : 'none';
-        FILTER_CLASSES.forEach(function(c) { previewImg.classList.remove(c); });
-        if (filterSel.value !== 'none') previewImg.classList.add('filter-' + filterSel.value);
+        previewImg.className = 'spraypaint-preview-image' + (filterSel.value !== 'none' ? ' filter-' + filterSel.value : '');
 
         // Misty and Dusty are 4 years old
         var age = (imgSelect.value === 'misty' || imgSelect.value === 'dusty') ? 4 : 19;
@@ -33,9 +32,10 @@ function initOptionsDialog() {
 
     if (imgSelect)  imgSelect.addEventListener('change', updatePreview);
     if (filterSel)  filterSel.addEventListener('change', updatePreview);
-    updatePreview(); // set initial state
-
-    // Dialog closing is natively handled by <form method="dialog"> and global .close handler
+    var okBtn = dialog.querySelector('#options-ok');
+    var cancelBtn = dialog.querySelector('#options-cancel');
+    if (okBtn) okBtn.addEventListener('click', function () { dialog.close(); });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { dialog.close(); });
 
     return dialog;
 }
@@ -52,7 +52,12 @@ function initNewGameDialog() {
         goSound.play();
     });
 
-    // Dialog closing is natively handled by <form method="dialog"> and global .close handler
+    var cancelBtn = dialog.querySelector('#new-game-cancel');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function () {
+            dialog.close();
+        });
+    }
 
     return dialog;
 }
@@ -137,6 +142,102 @@ function initServersDialog() {
     return dialog;
 }
 
+// ── GitHub Issues & PRs Fetcher & Renderer ───────────────────────────────────────
+function fetchGitHubIssuesAndPRs(listEl, forceRefresh) {
+    if (!listEl) return;
+
+    var cached = sessionStorage.getItem('gh_issues_prs');
+    if (cached && !forceRefresh) {
+        renderIssuesList(listEl, JSON.parse(cached));
+        return;
+    }
+
+    listEl.innerHTML = '<div class="server-item"><div class="project-description-column server-item-column">⏳ Fetching GitHub activity…</div></div>';
+
+    Promise.all([
+        fetch('https://api.github.com/search/issues?q=author:000wahab000+type:pr').then(okJson),
+        fetch('https://api.github.com/search/issues?q=author:000wahab000+type:issue').then(okJson)
+    ]).then(function (results) {
+        var prs = (results[0] && results[0].items) ? results[0].items : [];
+        var issues = (results[1] && results[1].items) ? results[1].items : [];
+
+        var combined = prs.concat(issues).map(function (item) {
+            var repoName = item.repository_url ? item.repository_url.split('/').slice(-1)[0] : 'repo';
+            var stateStr = item.state;
+            if (item.pull_request && item.pull_request.merged_at) stateStr = 'merged';
+            return {
+                repo: repoName,
+                title: item.title,
+                type: item.pull_request ? 'PR' : 'Issue',
+                state: stateStr,
+                date: item.created_at ? item.created_at.split('T')[0] : '',
+                url: item.html_url
+            };
+        });
+
+        combined.sort(function (a, b) { return b.date.localeCompare(a.date); });
+        sessionStorage.setItem('gh_issues_prs', JSON.stringify(combined));
+        renderIssuesList(listEl, combined);
+    }).catch(function () {
+        if (cached) {
+            var items = JSON.parse(cached);
+            renderIssuesList(listEl, items, ' (Rate limited — showing cached data)');
+        } else {
+            listEl.innerHTML = '<div class="server-item"><div class="project-description-column server-item-column">⚠ GitHub API rate limited. Try again later.</div></div>';
+        }
+    });
+}
+
+function renderIssuesList(listEl, items, notice) {
+    listEl.innerHTML = '';
+    if (notice) {
+        var banner = document.createElement('div');
+        banner.className = 'server-item';
+        banner.style.color = '#e6c229';
+        banner.innerHTML = '<div class="project-description-column server-item-column">' + notice + '</div>';
+        listEl.appendChild(banner);
+    }
+    if (!items || !items.length) {
+        listEl.innerHTML = '<div class="server-item"><div class="project-description-column server-item-column">No open/closed issues or PRs found.</div></div>';
+        return;
+    }
+    items.forEach(function (item) {
+        var row = document.createElement('div');
+        row.className = 'server-item';
+        row.setAttribute('data-url', item.url);
+        row.innerHTML =
+            '<div class="project-name-column server-item-column">' + item.repo + '</div>' +
+            '<div class="project-description-column server-item-column">' + item.title + '</div>' +
+            '<div class="project-stack-column server-item-column">' + item.type + '</div>' +
+            '<div class="project-status-column server-item-column">' + item.state + '</div>';
+        row.addEventListener('click', function () {
+            listEl.querySelectorAll('.server-item').forEach(function (r) { r.classList.remove('selected'); });
+            row.classList.add('selected');
+        });
+        row.addEventListener('dblclick', function () {
+            window.open(item.url, '_blank', 'noopener');
+        });
+        listEl.appendChild(row);
+    });
+}
+
+function initIssuesDialog() {
+    var dialog = document.getElementById('issues-dialog');
+    if (!dialog) return null;
+
+    var listEl = dialog.querySelector('#issues-list');
+    var refreshBtn = dialog.querySelector('#refresh-issues-btn');
+
+    if (refreshBtn && listEl) {
+        refreshBtn.addEventListener('click', function () {
+            fetchGitHubIssuesAndPRs(listEl, true);
+        });
+    }
+
+    fetchGitHubIssuesAndPRs(listEl, false);
+    return dialog;
+}
+
 // ── Calendar grid renderer ─────────────────────────────────────────────────────────
 function renderCalendarGrid(contributions, scheme) {
     var grid = document.createElement('div');
@@ -194,11 +295,174 @@ function buildDonutSVG(easy, med, hard) {
         '</svg>';
 }
 
+function initCollapsibleDialogs() {
+    document.querySelectorAll('.cs-dialog').forEach(function (dialog) {
+        var minBtn = dialog.querySelector('.cs-btn.minimize');
+        if (!minBtn) return;
+        var key = 'panel_collapsed_' + (dialog.id || 'dialog');
+
+        var isCollapsed = sessionStorage.getItem(key) === 'true';
+        if (isCollapsed) dialog.classList.add('is-collapsed');
+
+        minBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var nowCollapsed = dialog.classList.toggle('is-collapsed');
+            sessionStorage.setItem(key, nowCollapsed);
+        });
+    });
+}
+
+function initNodeCollapsible(node) {
+    if (!node || node.querySelector('.node-collapse-btn')) return;
+    var bar = node.querySelector('.node-bar');
+    if (!bar) return;
+
+    var titleText = bar.textContent.trim();
+    bar.innerHTML = '<span>' + titleText + '</span>';
+    var btn = document.createElement('button');
+    btn.className = 'node-collapse-btn';
+    btn.setAttribute('type', 'button');
+    btn.setAttribute('aria-label', 'Toggle collapse');
+
+    var isCollapsed = sessionStorage.getItem('node_collapsed_' + node.id) === 'true';
+    if (isCollapsed) node.classList.add('is-collapsed');
+    btn.textContent = isCollapsed ? '+' : '_';
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var nowCollapsed = node.classList.toggle('is-collapsed');
+        btn.textContent = nowCollapsed ? '+' : '_';
+        sessionStorage.setItem('node_collapsed_' + node.id, nowCollapsed);
+        if (typeof window._drawWiresRef === 'function') window._drawWiresRef();
+    });
+
+    bar.appendChild(btn);
+}
+
+// ── Layer 1: the resume sheet is a 3D card: drag/flip it, the back leads into the CS menu ──
+function initResumeLayer(onEnter) {
+    var layer = document.getElementById('resume-layer');
+    var card3d = document.getElementById('resume-card3d');
+    var note = layer && layer.querySelector('.resume-note');
+    if (!layer || !card3d) return;
+    var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var canHover = matchMedia('(hover: hover)').matches;
+    if (location.hash === '#web') { onEnter(); return; }
+
+    card3d.tabIndex = 0;
+    var angle = 0, dragging = false, startX = 0, startY = 0, startAngle = 0, pid = null;
+    var tilt = { x: 0, y: 0 }, cur = { x: 0, y: 0 }, raf = 0, enterTimer = 0;
+
+    function render() {
+        var hover = canHover && !reduceMotion && !dragging;
+        var cx = hover ? cur.x : 0, cy = hover ? cur.y : 0;
+        card3d.style.transform = 'rotateX(' + (-cy * 2.5) + 'deg) rotateY(' + (angle + cx * 2.5) + 'deg)';
+    }
+    function tick() {
+        cur.x += (tilt.x - cur.x) * 0.15;
+        cur.y += (tilt.y - cur.y) * 0.15;
+        render();
+        if (Math.abs(tilt.x - cur.x) > 0.001 || Math.abs(tilt.y - cur.y) > 0.001) {
+            raf = requestAnimationFrame(tick);
+        } else {
+            raf = 0;
+        }
+    }
+    if (canHover && !reduceMotion) {
+        layer.addEventListener('pointermove', function (e) {
+            if (dragging) return;
+            tilt.x = e.clientX / window.innerWidth * 2 - 1;
+            tilt.y = e.clientY / window.innerHeight * 2 - 1;
+            if (!raf) raf = requestAnimationFrame(tick);
+        });
+    }
+
+    function setFlipped(f) {
+        if (f && note) {
+            var max = Math.max(24, card3d.offsetHeight - 200);
+            note.style.top = Math.min(max, Math.max(24, layer.scrollTop + innerHeight * 0.3 - card3d.offsetTop)) + 'px';
+        }
+        layer.classList.toggle('flipped', f);
+        clearTimeout(enterTimer);
+        if (f) enterTimer = setTimeout(function () { if (layer.classList.contains('flipped')) onEnter(); }, reduceMotion ? 1200 : 2400);
+    }
+    function settle(target) {
+        card3d.classList.add('snapping');
+        angle = target;
+        render();
+        setTimeout(function () { card3d.classList.remove('snapping'); }, 520);
+        setFlipped(Math.abs(Math.round(target / 180)) % 2 === 1);
+    }
+
+    card3d.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('a,button') || e.button > 0) return;
+        startX = e.clientX; startY = e.clientY; startAngle = angle; pid = e.pointerId; dragging = false;
+    });
+    card3d.addEventListener('pointermove', function (e) {
+        if (e.pointerId !== pid) return;
+        var dx = e.clientX - startX, dy = e.clientY - startY;
+        if (!dragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+            dragging = true;
+            card3d.setPointerCapture(pid);
+            card3d.classList.add('dragging');
+            card3d.classList.remove('snapping');
+        }
+        if (dragging) { angle = startAngle + dx * 0.45; render(); }
+    });
+    function endDrag(e) {
+        if (e.pointerId !== pid) return;
+        if (dragging) {
+            dragging = false;
+            card3d.classList.remove('dragging');
+            settle(Math.round(angle / 180) * 180);
+        }
+        pid = null;
+    }
+    card3d.addEventListener('pointerup', endDrag);
+    card3d.addEventListener('pointercancel', endDrag);
+
+    function on(id, fn) {
+        var n = document.getElementById(id);
+        if (n) n.addEventListener('click', fn);
+    }
+    // Layer 2 lives in manual.js/manual.css, fetched only on first open
+    var manualLoading = false;
+    function openManual() {
+        if (window.openManual) return window.openManual();
+        if (manualLoading) return;
+        manualLoading = true;
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'manual.css';
+        document.head.appendChild(css);
+        var js = document.createElement('script');
+        js.src = 'manual.js';
+        js.onload = function () { window.openManual(); };
+        js.onerror = function () { manualLoading = false; js.remove(); };
+        document.head.appendChild(js);
+    }
+    on('resume-manual', openManual);
+    on('resume-flip-btn', function () { settle(angle + 180); });
+    card3d.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target === card3d) { e.preventDefault(); settle(angle + 180); }
+    });
+    document.addEventListener('keydown', function (e) {
+        var manual = document.getElementById('manual-layer');
+        if (layer.inert || (manual && !manual.hidden)) return; // resume not on screen
+        if (e.key === 'f' && !e.target.closest('input,textarea') && !e.ctrlKey && !e.metaKey) settle(angle + 180);
+        else if (e.key === 'Escape' && layer.classList.contains('flipped')) settle(angle - 180);
+    });
+
+    if (location.hash === '#manual') openManual();
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+    initCollapsibleDialogs();
     const newGame = initNewGameDialog();
     const optionsDialog = initOptionsDialog();
     const quitDialog = initQuitDialog();
     const serversDialog = initServersDialog();
+    const issuesDialog = initIssuesDialog();
 
     const introOverlay = document.getElementById('intro-overlay');
     introOverlay.addEventListener('transitionend', () => {
@@ -208,33 +472,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const menuClickSound = new Audio('sounds/menu_click.wav');
     const menuCloseSound = new Audio('sounds/window_close.wav');
 
-    const backdrop = document.getElementById('dialog-backdrop');
-
     function openDialog(dialog) {
         if (!dialog) return;
-        [newGame, optionsDialog, quitDialog, serversDialog].forEach(d => {
+        [newGame, optionsDialog, quitDialog, serversDialog, issuesDialog].forEach(d => {
             if (d && d !== dialog && d.open) {
                 d.close();
             }
         });
         dialog.show();
-        if (backdrop) backdrop.classList.remove('hidden');
     }
-
-    [newGame, optionsDialog, quitDialog, serversDialog].forEach(dialog => {
-        if (dialog) {
-            dialog.addEventListener('close', () => {
-                const anyOpen = [newGame, optionsDialog, quitDialog, serversDialog].some(d => d && d.open);
-                if (!anyOpen && backdrop) {
-                    backdrop.classList.add('hidden');
-                }
-            });
-        }
-    });
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            const openD = [newGame, optionsDialog, quitDialog, serversDialog].find(d => d && d.open);
+            const openD = [newGame, optionsDialog, quitDialog, serversDialog, issuesDialog].find(d => d && d.open);
             if (openD) {
                 openD.close();
                 menuCloseSound.currentTime = 0;
@@ -243,15 +493,42 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    setTimeout(() => {
-        introOverlay.classList.add('hidden');
-        openDialog(newGame);
-    }, 5100);
+    let webEntered = false;
+    function enterWeb() {
+        if (webEntered) return;
+        webEntered = true;
+        const rl = document.getElementById('resume-layer');
+        if (rl) { rl.classList.add('hidden'); rl.inert = true; }
+        if (location.hash !== '#web') history.replaceState(null, '', '#web');
+        let done = false;
+        const finish = () => {
+            if (done) return;
+            done = true;
+            introOverlay.classList.add('hidden');
+            openDialog(newGame);
+        };
+        const video = document.getElementById('intro-video');
+        if (video) {
+            video.addEventListener('ended', finish, { once: true });
+            const p = video.play();
+            if (p && p.catch) p.catch(finish);
+        }
+        setTimeout(finish, 6500);
+    }
+    initResumeLayer(enterWeb);
 
-    document.querySelectorAll('.cs-dialog .close').forEach(closeBtn => {
-        closeBtn.addEventListener('click', () => {
-            menuCloseSound.currentTime = 0;
-            menuCloseSound.play();
+    document.querySelectorAll('.cs-dialog button').forEach(closeBtn => {
+        closeBtn.addEventListener('click', (e) => {
+            const btnText = closeBtn.textContent.trim().toLowerCase();
+            const btnId = closeBtn.id ? closeBtn.id.toLowerCase() : '';
+            if (closeBtn.classList.contains('close') || btnId.endsWith('-cancel') || btnId.endsWith('-ok') || btnText === 'cancel' || btnText === 'ok') {
+                const dialog = closeBtn.closest('.cs-dialog');
+                if (dialog && typeof dialog.close === 'function' && dialog.open) {
+                    dialog.close();
+                }
+                menuCloseSound.currentTime = 0;
+                menuCloseSound.play();
+            }
         });
     });
 
@@ -300,7 +577,13 @@ document.addEventListener('DOMContentLoaded', function () {
         var cellSize = GRID_CELL_SIZE * currentScale;
         gridCanvas.style.backgroundSize = cellSize + 'px ' + cellSize + 'px';
         gridCanvas.style.backgroundPosition = panX + 'px ' + panY + 'px';
-        drawWires();
+        scheduleWires();
+    }
+    var wiresQueued = false;
+    function scheduleWires() {
+        if (wiresQueued) return;
+        wiresQueued = true;
+        requestAnimationFrame(function () { wiresQueued = false; drawWires(); });
     }
 
     // Smoothly animate viewport AND grid to a target state, then run a callback.
@@ -347,9 +630,6 @@ document.addEventListener('DOMContentLoaded', function () {
     function exitWorkingsMode() {
         isWorkingsMode = false;
         isDragging = false;
-        // Stop math canvas animation loop
-        var mathNode = document.getElementById('hub-math');
-        if (mathNode && mathNode._mathCleanup) mathNode._mathCleanup();
         var lcdNode = document.getElementById('hub-lcd');
         if (lcdNode && lcdNode._lcdCleanup) lcdNode._lcdCleanup();
         hideNodes();
@@ -405,8 +685,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var isMiddleClick = e.button === 1;
         if (!isLeftClick && !isMiddleClick) return;
 
-        // Don't start a drag if the user clicked on a dialog or the backdrop
-        if (e.target.closest('.cs-dialog') || e.target === backdrop) return;
+        // Don't start a drag if the user clicked on a dialog
+        if (e.target.closest('.cs-dialog')) return;
 
         if (isMiddleClick) e.preventDefault(); // stops the browser scroll cursor appearing
 
@@ -460,6 +740,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     break;
                 case 'find-servers':
                     if (serversDialog) openDialog(serversDialog);
+                    break;
+                case 'issues':
+                    if (issuesDialog) openDialog(issuesDialog);
                     break;
                 case 'quit':
                     if (quitDialog) openDialog(quitDialog);
@@ -547,6 +830,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ── Main wire draw (called every frame) ───────────────────────────────────
     function drawWires() {
         if (!wiresSVG) return;
+        window._drawWiresRef = drawWires;
         wiresSVG.innerHTML = '';
         var vw = window.innerWidth, vh = window.innerHeight;
 
@@ -565,9 +849,9 @@ document.addEventListener('DOMContentLoaded', function () {
             var pair = nearestPair(vPorts, getPorts(pos, w, h));
             if (!pair) return;
             var wireColor = 'rgba(196,181,80,0.85)';
-            if (hub.id === 'hub-math') wireColor = 'rgba(88,196,221,0.75)';
             if (hub.id === 'hub-lcd') wireColor = 'rgba(100,180,255,0.8)'; // LCD blue backlight
             if (hub.id === 'hub-certs') wireColor = 'rgba(180,120,255,0.8)'; // purple for certs
+            if (hub.id === 'hub-issues') wireColor = 'rgba(220,130,80,0.85)'; // orange-brown for issues
             drawWire(pair.a.x, pair.a.y, pair.a.dir, pair.b.x, pair.b.y, pair.b.dir, wireColor);
         });
 
@@ -611,12 +895,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             var cachedGh = sessionStorage.getItem('gh_stats');
             var fetchPromiseGh = cachedGh ? Promise.resolve(JSON.parse(cachedGh)) : Promise.all([
-                fetch('https://api.github.com/users/000wahab000').then(function (r) { return r.json(); }),
+                fetch('https://api.github.com/users/000wahab000').then(okJson),
                 fetch('https://github-contributions-api.jogruber.de/v4/000wahab000?y=last')
-                    .then(function (r) { return r.json(); }).catch(function () { return null; }),
+                    .then(okJson).catch(function () { return null; }),
                 fetch('https://api.github.com/users/000wahab000/repos?sort=stars&per_page=4')
-                    .then(function (r) { return r.json(); }).catch(function () { return []; })
-            ]).then(function(res) { sessionStorage.setItem('gh_stats', JSON.stringify(res)); return res; });
+                    .then(okJson).catch(function () { return []; })
+            ]).then(function(res) { if (!res[0].login) throw new Error('bad'); sessionStorage.setItem('gh_stats', JSON.stringify(res)); return res; });
 
             fetchPromiseGh.then(function (results) {
                 var profile = results[0], contribData = results[1], repos = results[2];
@@ -680,9 +964,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             var cachedLc = sessionStorage.getItem('lc_stats');
             var fetchPromiseLc = cachedLc ? Promise.resolve(JSON.parse(cachedLc)) : Promise.all([
-                fetch('https://leetcode-api-faisalshohag.vercel.app/wahab_shaikjh').then(function (r) { return r.json(); }),
+                fetch('https://leetcode-api-faisalshohag.vercel.app/wahab_shaikjh').then(okJson),
                 fetch('https://alfa-leetcode-api.onrender.com/wahab_shaikjh')
-                    .then(function (r) { return r.json(); }).catch(function () { return null; })
+                    .then(okJson).catch(function () { return null; })
             ]).then(function(res) { sessionStorage.setItem('lc_stats', JSON.stringify(res)); return res; });
 
             fetchPromiseLc.then(function (results) {
@@ -760,392 +1044,6 @@ document.addEventListener('DOMContentLoaded', function () {
             body.appendChild(card);
             node.style.width = '320px';
         }
-    }
-
-    // ── Project Preview Injector ──────────────────────────────────────────────
-    var PROJECT_DATA = {
-        'askves': { name: 'AskVES', stack: ['Python', 'Flask', 'Gemini API'], status: 'pending', url: 'https://github.com/000wahab000/AskVes' },
-        'tatkal': { name: 'Smart Tatkal', stack: ['FastAPI', 'React', 'Python'], status: 'pending', url: 'https://github.com/000wahab000/SmartTatkal' },
-        'studysync': { name: 'StudySync', stack: ['JS', 'Flask', 'Firebase'], status: 'pending', url: 'https://github.com/000wahab000/StudySync' },
-        'autopilot': { name: 'Autopilot Planner', stack: ['Python', 'Flask', 'Gemini API'], status: 'pending', url: 'https://github.com/000wahab000/AutoPilotPlanner' },
-        'gpt2': { name: 'GPT-2 Fine-Tune', stack: ['Python', 'PyTorch', 'HuggingFace'], status: 'complete', url: 'https://github.com/000wahab000/fine_tuning_gpt_2' },
-        'hand': { name: 'Hand Tracking', stack: ['Python', 'OpenCV'], status: 'complete', url: 'https://github.com/000wahab000/AI_Hand_Tracking' },
-        'java': { name: 'Java Paint', stack: ['Java', 'Swing'], status: 'complete', url: 'https://github.com/000wahab000/Java-Paint' },
-        'stackrx': { name: 'StackRx', stack: ['React'], status: 'wip', url: 'https://github.com/000wahab000/StackRx' }
-    };
-
-    // ── Spotify Album data — add `id` once you have the Spotify album URL ────
-    var SPOTIFY_ALBUMS = {
-        'luvsic':      { name: 'Luv(sic) Hexalogy',    artist: 'Nujabes',             id: '6dVIqQ8qmQ5GBnJ9shOYGE' },
-        'gnx':         { name: 'GNX',                   artist: 'Kendrick Lamar',      id: '1I9TAJhnJucoNfu2KX8Hcg' },
-        'chromakopia': { name: 'Chromakopia',            artist: 'Tyler, the Creator',  id: '4NRsGHlWBTl4rdLcq8CKcH' },
-        'bully':       { name: 'BULLY',                  artist: 'Kanye West',          id: '4SZko61aMnmgvNhfhgTuD3' },
-        'graduation':  { name: 'Graduation',             artist: 'Kanye West',          id: '1cN1GECqXrHlPhLX7LGg3e' },
-        'okcomputer':  { name: 'OK Computer',            artist: 'Radiohead',           id: '5vkqYmiPBYLaalcmjujWxK' },
-        'inrainbows':  { name: 'In Rainbows',            artist: 'Radiohead',           id: '1ogfnXsQc3mf2BQAL9e9iJ' },
-        'letsstart':   { name: "Let's Start Here.",      artist: 'Lil Yachty',         id: '' },
-        'grengjai':    { name: 'The Greng Jai Piece',    artist: 'Phum Viphurit',       id: '33DzKnwuBE6lfOiADwzd5E', embedType: 'track' },
-        'snowfall':    { name: 'Snowfall',               artist: '\u00d8neheart',       id: '5poA9SAx0Xiz1cf17fWBLS' },
-        'lsd':         { name: 'At.Long.Last.A$AP',      artist: 'A$AP Rocky',          id: '' },
-        'mac':         { name: 'Rock & Roll Night Club', artist: 'Mac DeMarco',         id: '0hvT3yIEysuuvkK73vgdcW' },
-        'brittle':     { name: 'Brittle Bones Nicky',    artist: 'Rare Americans',      id: '' },
-        'mystery':     { name: '???',                    artist: '???',                 id: '0U28P0QVB1QRxpqp5IHOlH' },
-        'tootime':     { name: 'TOOTIMETOOTIMETOOTIME',  artist: 'The 1975',            id: '' }
-    };
-
-    function injectProjectPreview(node) {
-        var projectId = node.getAttribute('data-project');
-        var data = PROJECT_DATA[projectId];
-        if (!data) return;
-
-        // Add URL to SOCIAL_URLS so dblclick opens GitHub
-        SOCIAL_URLS['project-' + projectId] = data.url;
-        node.setAttribute('data-part', 'project-' + projectId);
-
-        var body = node.querySelector('.node-body');
-        body.innerHTML = '';
-
-        var card = document.createElement('div');
-        card.className = 'project-preview-card';
-
-        var statusLabels = { 'pending': 'DEPLOY PENDING', 'complete': 'COMPLETE', 'wip': 'WIP' };
-        var stackHtml = data.stack.map(function (s) { return '<span class="ppc-stack-chip">' + s + '</span>'; }).join('');
-
-        card.innerHTML =
-            '<div class="ppc-header">' +
-            '<div class="ppc-name">' + data.name + '</div>' +
-            '<div class="ppc-status ppc-status--' + data.status + '">' + statusLabels[data.status] + '</div>' +
-            '</div>' +
-            '<div class="ppc-stack">' + stackHtml + '</div>';
-
-        body.appendChild(card);
-        node.style.width = '240px';
-    }
-
-    // ── 3Blue1Brown-style Canvas Animation Mini-Engine ───────────────────────
-    // Zero dependencies — Canvas 2D API + requestAnimationFrame only.
-    // Three animation phases loop continuously:
-    //   Phase 0 (0..1):   A dot traces a bezier path (matches wire aesthetic)
-    //   Phase 1 (0..1):   Equation text writes itself stroke-by-stroke
-    //   Phase 2 (0..1):   A shape morphs (square corners → circle)
-    // API hook: set window._mathResult = { text: '...' } to inject result text.
-    var _mathRafId = null;
-
-    function injectMathCanvas(node) {
-        var W = 280, H = 200;
-        node.style.width = W + 'px';
-
-        var body = node.querySelector('.node-body');
-        body.innerHTML = '';
-        body.style.height = H + 'px';
-        body.style.padding = '0';
-        body.style.overflow = 'hidden';
-
-        var canvas = document.createElement('canvas');
-        canvas.width = W;
-        canvas.height = H;
-        canvas.style.display = 'block';
-        canvas.style.background = 'transparent';
-        body.appendChild(canvas);
-
-        var ctx = canvas.getContext('2d');
-
-        // Rate function: matches the cubic-bezier(0.16,1,0.3,1) used by nodes
-        function smooth(t) {
-            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-        }
-
-        // Bezier point at parameter t
-        function bez(p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y, t) {
-            var mt = 1 - t;
-            return {
-                x: mt*mt*mt*p0x + 3*mt*mt*t*p1x + 3*mt*t*t*p2x + t*t*t*p3x,
-                y: mt*mt*mt*p0y + 3*mt*mt*t*p1y + 3*mt*t*t*p2y + t*t*t*p3y
-            };
-        }
-
-        // Shape lerp: square corners → circle (via border-radius simulation on canvas)
-        function drawMorphShape(cx, cy, r, phase) {
-            // phase 0 = square, 1 = circle
-            var s = smooth(phase);
-            ctx.beginPath();
-            var sides = 4;
-            for (var i = 0; i <= sides * 12; i++) {
-                var angle = (i / (sides * 12)) * Math.PI * 2;
-                // Superellipse: p=2 is circle, p→∞ is square
-                // p = lerp(10, 2, s)
-                var p = 10 - 8 * s;
-                var cosA = Math.cos(angle), sinA = Math.sin(angle);
-                var x = cx + r * Math.sign(cosA) * Math.pow(Math.abs(cosA), 2/p);
-                var y = cy + r * Math.sign(sinA) * Math.pow(Math.abs(sinA), 2/p);
-                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-            }
-            ctx.closePath();
-        }
-
-        // Real Manim palette: bright blue primary, white text, yellow accent
-        var BLUE = 'rgba(88,196,221,';
-        var DIM  = 'rgba(88,196,221,0.18)';
-
-        // Bezier control points for the tracing path (world-space in canvas coords)
-        var BX0=20, BY0=H-30, BX1=W*0.1, BY1=H*0.2, BX2=W*0.9, BY2=H*0.8, BX3=W-20, BY3=30;
-
-        var startTime = null;
-        var CYCLE = 4200; // ms per full 3-phase cycle
-        var PHASE_DUR = [0.38, 0.32, 0.30]; // fraction of cycle for each phase
-
-        // Equations to cycle through (typewriter targets)
-        var EQUATIONS = ['f(x) = \u03a3 aₙxⁿ', 'E = mc²', '\u222b sin(x) dx', 'P(A|B) = P(B|A)·P(A) / P(B)'];
-        var eqIdx = 0;
-
-        function frame(ts) {
-            if (!startTime) startTime = ts;
-            var elapsed = (ts - startTime) % CYCLE;
-            var progress = elapsed / CYCLE; // 0..1 for whole cycle
-
-            // Determine which phase we're in
-            var p0end = PHASE_DUR[0];
-            var p1end = p0end + PHASE_DUR[1];
-            var phase, phaseT;
-            if (progress < p0end) {
-                phase = 0; phaseT = progress / p0end;
-            } else if (progress < p1end) {
-                phase = 1; phaseT = (progress - p0end) / PHASE_DUR[1];
-            } else {
-                phase = 2; phaseT = (progress - p1end) / PHASE_DUR[2];
-            }
-
-            // Cycle equation on phase 1 start
-            if (phase === 1 && phaseT < 0.02) {
-                // only advance once per cycle
-            }
-
-            ctx.clearRect(0, 0, W, H);
-
-            // ── Background ticks (grid reference, very dim) ──────────────
-            ctx.strokeStyle = 'rgba(88,196,221,0.07)';
-            ctx.lineWidth = 1;
-            for (var gx = 20; gx < W; gx += 20) {
-                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
-            }
-            for (var gy = 20; gy < H; gy += 20) {
-                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-            }
-
-            if (phase === 0) {
-                // ── Phase 0: dot tracing bezier wire ────────────────────
-                var t = smooth(phaseT);
-
-                // Draw full wire dim
-                ctx.beginPath();
-                ctx.moveTo(BX0, BY0);
-                ctx.bezierCurveTo(BX1, BY1, BX2, BY2, BX3, BY3);
-                ctx.strokeStyle = DIM;
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                // Draw traced portion bright
-                ctx.beginPath();
-                ctx.moveTo(BX0, BY0);
-                var steps = Math.ceil(t * 60);
-                for (var si = 1; si <= steps; si++) {
-                    var pt = bez(BX0, BY0, BX1, BY1, BX2, BY2, BX3, BY3, si / 60);
-                    ctx.lineTo(pt.x, pt.y);
-                }
-                ctx.strokeStyle = BLUE + '0.85)';
-                ctx.lineWidth = 2.5;
-                ctx.stroke();
-
-                // Endpoint dots
-                [{ x: BX0, y: BY0 }, { x: BX3, y: BY3 }].forEach(function(p, i) {
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, i === 0 ? 5 : 4, 0, Math.PI * 2);
-                    ctx.fillStyle = BLUE + '0.8)';
-                    ctx.fill();
-                });
-
-                // Moving dot
-                var dot = bez(BX0, BY0, BX1, BY1, BX2, BY2, BX3, BY3, t);
-                ctx.beginPath();
-                ctx.arc(dot.x, dot.y, 6, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(255,255,255,0.95)';
-                ctx.fill();
-                ctx.beginPath();
-                ctx.arc(dot.x, dot.y, 10, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(88,196,221,0.20)';
-                ctx.fill();
-
-            } else if (phase === 1) {
-                // ── Phase 1: typewriter equation ─────────────────────────
-                var eq = (window._mathResult && window._mathResult.text)
-                    ? window._mathResult.text
-                    : EQUATIONS[eqIdx % EQUATIONS.length];
-                var visible = Math.ceil(smooth(phaseT) * eq.length);
-                var displayText = eq.slice(0, visible);
-
-                ctx.font = 'bold 18px monospace';
-                ctx.fillStyle = 'rgba(255,255,255,0.92)';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(displayText, W / 2, H / 2);
-
-                // Blinking cursor
-                if (phaseT < 0.9) {
-                    var tw = ctx.measureText(displayText).width;
-                    var cx2 = W / 2 + tw / 2 + 3;
-                    var blinkOn = Math.floor(ts / 420) % 2 === 0;
-                    if (blinkOn) {
-                        ctx.fillStyle = 'rgba(255,255,255,0.8)';
-                        ctx.fillRect(cx2, H / 2 - 12, 2, 20);
-                    }
-                }
-
-                // Label
-                ctx.font = '9px monospace';
-                ctx.fillStyle = 'rgba(196,181,80,0.55)';
-                ctx.textAlign = 'center';
-                ctx.fillText('MANIM ENGINE', W / 2, H - 12);
-
-                // On full reveal, advance equation index for next cycle
-                if (phaseT > 0.98 && !window._mathResult) eqIdx++;
-
-            } else {
-                // ── Phase 2: morphing shape ───────────────────────────────
-                var morphT = smooth(phaseT < 0.5 ? phaseT * 2 : (1 - phaseT) * 2);
-                var shapeR = 38;
-                var scx = W / 2, scy = H / 2;
-
-                // Outer glow
-                var grad = ctx.createRadialGradient(scx, scy, shapeR * 0.4, scx, scy, shapeR * 1.4);
-                grad.addColorStop(0, 'rgba(88,196,221,0.12)');
-                grad.addColorStop(1, 'rgba(88,196,221,0)');
-                ctx.beginPath();
-                ctx.arc(scx, scy, shapeR * 1.4, 0, Math.PI * 2);
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                drawMorphShape(scx, scy, shapeR, morphT);
-                ctx.strokeStyle = BLUE + '0.85)';
-                ctx.lineWidth = 2.5;
-                ctx.stroke();
-                drawMorphShape(scx, scy, shapeR, morphT);
-                ctx.fillStyle = 'rgba(88,196,221,0.08)';
-                ctx.fill();
-
-                // Label
-                ctx.font = '9px monospace';
-                ctx.fillStyle = 'rgba(196,181,80,0.55)';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(morphT < 0.5 ? 'square → circle' : 'circle → square', W / 2, H - 12);
-            }
-
-            _mathRafId = requestAnimationFrame(frame);
-        }
-
-        // Stop previous loop if re-entering workings mode
-        if (_mathRafId) cancelAnimationFrame(_mathRafId);
-        _mathRafId = requestAnimationFrame(frame);
-
-        // Clean up on exit
-        node._mathCleanup = function () {
-            cancelAnimationFrame(_mathRafId);
-            _mathRafId = null;
-        };
-    }
-
-    // ── Music section header (node-opt-music) ────────────────────────────────
-    function injectMusicSection(node) {
-        var body = node.querySelector('.node-body');
-        var inner = document.createElement('div');
-        inner.className = 'node-part-inner';
-        inner.innerHTML = '<span style="color:rgba(196,181,80,0.7);font-size:10px;letter-spacing:1px;">&#9835; MUSIC<\/span>';
-        body.innerHTML = '';
-        body.appendChild(inner);
-        node.style.width = '80px';
-    }
-
-    // ── Spotify envelope+disc album card ─────────────────────────────────────
-    function injectSpotifyCard(node) {
-        var key = node.getAttribute('data-album');
-        var data = SPOTIFY_ALBUMS[key];
-        if (!data) return;
-
-        var body = node.querySelector('.node-body');
-        body.innerHTML = '';
-
-        // Register Spotify URL for dblclick — keyed by data-album, NOT by mutating data-part.
-        var spotifyUrl = data.id
-            ? 'https://open.spotify.com/' + (data.embedType || 'album') + '/' + data.id
-            : 'https://open.spotify.com/search/' + encodeURIComponent((data.artist + ' ' + data.name).trim());
-        var partKey = 'spotify-' + key;
-        SOCIAL_URLS[partKey] = spotifyUrl;
-        // Store partKey on node so dblclick handler can find it without mutating data-part
-        node.setAttribute('data-spotify-key', partKey);
-
-        var card = document.createElement('div');
-        card.className = 'spotify-card';
-        card.innerHTML =
-            '<div class="spotify-env-top"></div>' +
-            '<div class="spotify-disc-wrap"><div class="spotify-disc"></div></div>' +
-            '<div class="spotify-name">' + data.name + '</div>' +
-            '<div class="spotify-artist">' + data.artist + '</div>';
-
-        var activePopup = null;
-
-        card.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (activePopup) {
-                activePopup.remove();
-                activePopup = null;
-                card.classList.remove('playing');
-                return;
-            }
-            var popup = document.createElement('div');
-            popup.className = 'spotify-popup';
-            if (data.id) {
-                var iframe = document.createElement('iframe');
-                iframe.src = 'https://open.spotify.com/embed/' + (data.embedType || 'album') + '/' + data.id + '?utm_source=generator&theme=0';
-                iframe.style.cssText = 'width:280px;height:152px;border:none;display:block;';
-                iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
-                iframe.setAttribute('loading', 'lazy');
-                popup.appendChild(iframe);
-            } else {
-                popup.innerHTML = '<div class="spotify-pending">ID pending \u2014 dblclick to search Spotify<\/div>';
-            }
-
-            // Attach to body so it’s never clipped by overflow:hidden ancestors.
-            popup.style.position = 'fixed';
-            popup.style.zIndex = '9000';
-            document.body.appendChild(popup);
-
-            // Position popup above (or below) the card using screen coords.
-            var rect = card.getBoundingClientRect();
-            var popW = 280, popH = 162;
-            var left = rect.left + rect.width / 2 - popW / 2;
-            var top  = rect.top - popH - 8;
-            if (top < 8) top = rect.bottom + 8;
-            left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
-            popup.style.left = left + 'px';
-            popup.style.top  = top  + 'px';
-
-            activePopup = popup;
-            card.classList.add('playing');
-
-            // Close when clicking outside
-            function onDocClick(ev) {
-                if (!popup.contains(ev.target) && ev.target !== card) {
-                    popup.remove();
-                    activePopup = null;
-                    card.classList.remove('playing');
-                    document.removeEventListener('click', onDocClick, true);
-                }
-            }
-            setTimeout(function () { document.addEventListener('click', onDocClick, true); }, 50);
-        });
-
-        body.appendChild(card);
-        node.style.width = '120px';
     }
 
     // ── LCD Stats Widget ──────────────────────────────────────────────────────
@@ -1249,21 +1147,9 @@ document.addEventListener('DOMContentLoaded', function () {
         var dialogId = node.getAttribute('data-dialog');
         var part = node.getAttribute('data-part');   // null for hub nodes
 
-        // MATH CANVAS NODE — no dialog needed
-        if (part === 'math-canvas') {
-            injectMathCanvas(node);
-            return;
-        }
-        
         // LCD STATS NODE
         if (part === 'lcd-stats') {
             injectLcdStats(node);
-            return;
-        }
-
-        // SPOTIFY MUSIC NODES — no dialog needed
-        if (part === 'spotify') {
-            injectSpotifyCard(node);
             return;
         }
 
@@ -1273,6 +1159,8 @@ document.addEventListener('DOMContentLoaded', function () {
             var certBody = node.querySelector('.node-body');
             certBody.innerHTML = '';
             var certImg = document.createElement('img');
+            certImg.loading = 'lazy';
+            certImg.decoding = 'async';
             certImg.src = 'images/' + certFile;
             certImg.alt = node.querySelector('.node-bar').textContent.trim() + ' certificate';
             certImg.style.cssText = 'display:block;width:320px;height:auto;max-height:240px;object-fit:contain;border-radius:2px;background:#111;';
@@ -1286,21 +1174,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var SCALE = 0.7;
 
-        // MUSIC SECTION HEADER — has data-dialog but handled before cloning
-        if (part === 'music-section') {
-            injectMusicSection(node);
-            return;
-        }
-
         // SOCIAL PREVIEW NODES — built from live APIs, not from dialog clones
         if (part === 'gh-preview' || part === 'lc-preview' || part === 'li-preview') {
             injectSocialPreview(node, part);
-            return;
-        }
-
-        // PROJECT NODES — built from JSON map
-        if (part === 'project') {
-            injectProjectPreview(node);
             return;
         }
 
@@ -1404,8 +1280,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function flyOutNodes() {
         var vw = window.innerWidth, vh = window.innerHeight;
 
-        // Inject clones for all nodes
-        nodesLayer.querySelectorAll('.node').forEach(injectDialogClone);
+        // Inject clones and collapsible controls for all nodes
+        nodesLayer.querySelectorAll('.node').forEach(function (node) {
+            injectDialogClone(node);
+            initNodeCollapsible(node);
+        });
 
         // ── Hub layout: orbit the CS:GO viewport ──────────────────────────────
         // Hubs surround the CS:GO screen. At INITIAL_SCALE=0.45 visible content
@@ -1419,15 +1298,15 @@ document.addEventListener('DOMContentLoaded', function () {
         //
         var hubTargets = {
             // ── LEFT ── spread vertically so children don't overlap each other
-            'hub-ng':    { x: -Math.round(vw * 0.44), y: Math.round(vh * 0.02) },
-            'hub-quit':  { x: -Math.round(vw * 0.38), y: Math.round(vh * 0.52) },
-            'hub-lcd':   { x: -Math.round(vw * 0.38), y: Math.round(vh * 0.92) },
+            'hub-issues': { x: -Math.round(vw * 0.44), y: -Math.round(vh * 0.36) },
+            'hub-ng':     { x: -Math.round(vw * 0.44), y: Math.round(vh * 0.02) },
+            'hub-quit':   { x: -Math.round(vw * 0.38), y: Math.round(vh * 0.52) },
+            'hub-lcd':    { x: -Math.round(vw * 0.38), y: Math.round(vh * 0.92) },
 
-            // ── TOP ── math floats well above center
-            'hub-math':  { x: Math.round(vw * 0.38), y: -Math.round(vh * 0.36) },
+            // ── TOP ── Math node removed
 
-            // ── RIGHT ── Certificates at top-right, Options below
-            'hub-certs': { x: Math.round(vw * 1.10), y: -Math.round(vh * 0.35) },
+            // ── RIGHT ── Certificates at upper top-right, Options below
+            'hub-certs': { x: Math.round(vw * 1.10), y: -Math.round(vh * 0.85) },
             'hub-opt':   { x: Math.round(vw * 1.10), y: Math.round(vh * 0.30) },
 
             // ── BOTTOM ── srv pushed further down so 12 project cards have vertical room
@@ -1570,28 +1449,6 @@ document.addEventListener('DOMContentLoaded', function () {
             var ch = childEl ? (childEl.offsetHeight || 100) : 100;
             var cw = childEl ? (childEl.offsetWidth || 80) : 80;
 
-            // ── 4×4 GRID: music album nodes ─────────────────────────────────
-            if (cid === 'node-opt-music') {
-                var COLS   = 4;
-                var GAP_X  = 14;
-                var GAP_Y  = 14;
-                var CARD_W = 120; // fixed width set in injectSpotifyCard
-                // Social preview cards (gh/lc/li ~320px × 3) are centered around ct.x.
-                // Their right edge ≈ ct.x + cw/2 + 560. Add 40px buffer.
-                var startX = ct.x + cw / 2 + 600;
-                var startY = ct.y;
-                grandKids.forEach(function (gKid, i) {
-                    var col   = i % COLS;
-                    var row   = Math.floor(i / COLS);
-                    var cardH = gKid.offsetHeight || 110;
-                    childTargets[gKid.id] = {
-                        x: startX + col * (CARD_W + GAP_X),
-                        y: startY + row * (cardH  + GAP_Y)
-                    };
-                });
-                return;
-            }
-
             // ── Default: single horizontal row below the parent ──────────────
             var HORIZ_GAP = 40;
             var totalW = 0;
@@ -1683,12 +1540,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Accent colour for each hub; children inherit their parent hub's colour
     var HUB_COLORS = {
-        'hub-ng':   '#1a8080',   // dark teal          — Create Server
-        'hub-opt':  '#993333',   // dark red-teal       — Options
-        'hub-quit': '#2d7a40',   // dark green-teal     — Quit / Confirm
-        'hub-srv':  '#7a6e1a',   // dark yellow-teal    — Servers
-        'hub-math': '#58c4dd',   // Manim cyan-blue      — 3b1b Engine
-        'hub-lcd':  '#64b4ff'    // LCD light blue       — Stats
+        'hub-ng':     '#1a8080',   // dark teal          — Create Server
+        'hub-opt':    '#993333',   // dark red-teal       — Options
+        'hub-quit':   '#2d7a40',   // dark green-teal     — Quit / Confirm
+        'hub-srv':    '#7a6e1a',   // dark yellow-teal    — Servers
+        'hub-issues': '#b86030',   // GitHub orange-brown  — Issues & PRs
+        'hub-certs':  '#9060d0'    // Purple               — Certificates
     };
 
     function getNodeAccent(node) {
@@ -1897,13 +1754,12 @@ document.addEventListener('DOMContentLoaded', function () {
         var cmds = window._voiceCmds;
         if (!cmds) return false;
 
-        for (var i = 0; i < COMMANDS.length; i++) {
-            if (t.indexOf(COMMANDS[i].phrase) !== -1) {
-                var fn = cmds[COMMANDS[i].fn];
-                if (fn) fn();
-                showToast('✓ ' + transcript);
-                return true;
-            }
+        var matched = COMMANDS.find(function (c) { return t.indexOf(c.phrase) !== -1; });
+        if (matched) {
+            var fn = cmds[matched.fn];
+            if (fn) fn();
+            showToast('✓ ' + transcript);
+            return true;
         }
         showToast('? ' + transcript);
         return false;

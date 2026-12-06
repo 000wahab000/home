@@ -29,6 +29,7 @@ body {
     background-color: #141418;
     background-position: center;
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
     display: flex;
     justify-content: center;
@@ -55,6 +56,7 @@ body {
 #app-viewport {
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     background-image: url('images/background.png');
     background-size: cover;
     background-position: center;
@@ -86,21 +88,6 @@ body.zoomed-out.is-dragging #app-viewport {
     cursor: grabbing;
 }
 
-#dialog-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.45);
-    z-index: 99;
-    transition: opacity 0.3s ease;
-    pointer-events: auto;
-}
-
-#dialog-backdrop.hidden {
-    display: none;
-}
 
 .container {
     display: flex;
@@ -324,7 +311,8 @@ body.zoomed-out.is-dragging #app-viewport {
     color: rgb(0, 166, 255);
 }
 
-.servers-dialog.cs-dialog {
+.servers-dialog.cs-dialog,
+.issues-dialog.cs-dialog {
     max-width: 900px;
     width: 900px;
 }
@@ -582,7 +570,9 @@ body.zoomed-out.is-dragging #app-viewport {
         max-width: 100vw !important;
     }
 
-    .cs-dialog.servers-dialog {
+    .cs-dialog.servers-dialog,
+    .cs-dialog.issues-dialog,
+    .cs-dialog.certs-dialog {
         width: calc(100vw - 12px) !important;
         max-width: 100vw !important;
     }
@@ -736,6 +726,61 @@ body.zoomed-out.is-dragging #app-viewport {
     cursor: move;
     letter-spacing: 0.5px;
     transition: background 0.15s ease, color 0.15s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cs-dialog .heading .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cs-dialog .heading .cs-btn.minimize {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    line-height: 14px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cs-dialog .heading .cs-btn.minimize::before {
+    content: "–";
+    display: inline-block;
+    line-height: 1;
+}
+
+.cs-dialog.is-collapsed .content,
+.cs-dialog.is-collapsed .cs-tabs,
+.cs-dialog.is-collapsed menu.footer-btns {
+    display: none !important;
+}
+
+.node-collapse-btn {
+    background: transparent;
+    border: none;
+    color: #8888a0;
+    font-family: monospace;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    transition: color 0.15s ease;
+}
+
+.node-collapse-btn:hover {
+    color: #ffffff;
+}
+
+.node.is-collapsed .node-body {
+    display: none !important;
 }
 
 .node.node-selected .node-bar {
@@ -776,44 +821,6 @@ body.zoomed-out.is-dragging #app-viewport {
     gap: 8px;
 }
 
-.nk {
-    color: rgba(255, 255, 255, 0.35);
-}
-
-.nv {
-    color: #c0bfa0;
-}
-
-.nk-divider {
-    border-top: 1px solid rgba(196, 181, 80, 0.15);
-    margin: 2px 0;
-}
-
-.nk-bio {
-    color: rgba(192, 191, 160, 0.65);
-    font-size: 10px;
-    line-height: 1.5;
-}
-
-.node-project {
-    display: flex;
-    justify-content: space-between;
-    padding: 2px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    font-size: 10px;
-}
-
-.np-live {
-    color: #7ecb6e;
-}
-
-.np-done {
-    color: rgba(255, 255, 255, 0.4);
-}
-
-.np-wip {
-    color: rgba(196, 181, 80, 0.75);
-}
 
 /* Inner wrapper for sliced dialog parts inside nodes */
 .node-part-inner {
@@ -1159,216 +1166,6 @@ body.zoomed-out.is-dragging #app-viewport {
     filter: sepia(1) saturate(4) hue-rotate(90deg);
 }
 
-/* ── Project Preview Cards ───────────────────────────────────────────────── */
-
-.project-preview-card {
-    padding: 12px 14px 10px;
-    font-size: 11px;
-    color: #c0bfa0;
-    background: rgba(75, 85, 60, 0.95);
-    cursor: default;
-}
-
-.project-preview-card::after {
-    content: '⎘  dblclick → GitHub';
-    display: block;
-    text-align: right;
-    color: rgba(255, 255, 255, 0.18);
-    font-size: 9px;
-    margin-top: 12px;
-    padding-top: 6px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.1);
-}
-
-.ppc-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 12px;
-}
-
-.ppc-name {
-    color: #e0e0d0;
-    font-size: 14px;
-    font-weight: bold;
-    max-width: 60%;
-    line-height: 1.2;
-}
-
-.ppc-status {
-    font-size: 9px;
-    font-weight: bold;
-    padding: 3px 6px;
-    border-radius: 2px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-left: 10px;
-}
-
-.ppc-status--pending {
-    background: rgba(220, 80, 80, 0.2);
-    color: #f28b82;
-    border: 1px solid rgba(220, 80, 80, 0.4);
-}
-
-.ppc-status--wip {
-    background: rgba(196, 181, 80, 0.15);
-    color: #fce879;
-    border: 1px solid rgba(196, 181, 80, 0.4);
-}
-
-.ppc-status--complete {
-    background: rgba(255, 255, 255, 0.1);
-    color: #cccccc;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.ppc-stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.ppc-stack-chip {
-    background: linear-gradient(180deg, #383a3f 0%, #202227 100%);
-    border: 1px solid #111;
-    color: #c0bfa0;
-    padding: 3px 7px;
-    font-size: 10px;
-    border-radius: 2px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 2px rgba(0, 0, 0, 0.4);
-    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.8);
-}
-
-/* ── Spotify Envelope+Disc Album Cards ───────────────────────────────────── */
-
-.spotify-card {
-    width: 120px;
-    background: rgba(75, 85, 60, 0.95);
-    cursor: pointer;
-    position: relative;
-    overflow: visible;
-    text-align: center;
-    padding-bottom: 8px;
-    border: 1px solid rgba(196, 181, 80, 0.15);
-    transition: border-color 0.15s;
-}
-.spotify-card:hover {
-    border-color: rgba(196, 181, 80, 0.4);
-}
-.spotify-card.playing {
-    border-color: rgba(196, 181, 80, 0.7);
-}
-
-/* Envelope top — darker strip with V-fold crease lines */
-.spotify-env-top {
-    height: 34px;
-    background: rgba(42, 52, 28, 0.97);
-    background-image:
-        linear-gradient(to bottom right, rgba(196, 181, 80, 0.09) 49%, transparent 50%),
-        linear-gradient(to bottom left,  rgba(196, 181, 80, 0.09) 49%, transparent 50%);
-    border-bottom: 1px solid rgba(196, 181, 80, 0.12);
-}
-
-/* Disc — shows only top half, peeking out of the envelope */
-.spotify-disc-wrap {
-    height: 38px;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    margin-top: -10px;
-}
-.spotify-disc {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: conic-gradient(
-        #0f0f18 0deg 50deg,
-        rgba(196, 181, 80, 0.75) 50deg 90deg,
-        #1a1a28 90deg 140deg,
-        rgba(90, 90, 90, 0.55) 140deg 180deg,
-        #0f0f18 180deg 230deg,
-        rgba(196, 181, 80, 0.6) 230deg 270deg,
-        #1a1a28 270deg 320deg,
-        rgba(90, 90, 90, 0.4) 320deg 360deg
-    );
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5);
-    position: relative;
-    animation: spotify-disc-spin 4s linear infinite paused;
-}
-.spotify-disc::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    background: rgba(75, 85, 60, 0.97);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.spotify-card.playing .spotify-disc {
-    animation-play-state: running;
-}
-@keyframes spotify-disc-spin {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
-}
-
-.spotify-name {
-    font-size: 9px;
-    color: #c0bfa0;
-    font-weight: bold;
-    margin-top: 6px;
-    padding: 0 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.spotify-artist {
-    font-size: 8px;
-    color: rgba(192, 191, 160, 0.45);
-    padding: 0 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Popup — Spotify embed iframe, floated above the card via JS (position:fixed) */
-.spotify-popup {
-    z-index: 9000;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-/* Pending state message */
-.spotify-pending {
-    padding: 8px 12px;
-    background: rgba(42, 52, 28, 0.97);
-    font-size: 10px;
-    color: rgba(196, 181, 80, 0.7);
-    white-space: nowrap;
-    border-radius: 4px;
-    border: 1px solid rgba(196, 181, 80, 0.2);
-}
-
-/* ── 3b1b Engine node — Manim blue accent ──────────────────────────── */
-#hub-math .node-bar {
-    background: linear-gradient(135deg, rgba(20,40,55,0.95) 0%, rgba(30,60,75,0.9) 100%);
-    color: rgba(88, 196, 221, 0.92);
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid rgba(88, 196, 221, 0.25);
-    box-shadow: 0 2px 12px rgba(88, 196, 221, 0.12);
-}
-#hub-math.node-selected {
-    border-left-color: #58c4dd;
-    box-shadow: -3px 0 14px rgba(88,196,221,0.3);
-}
-#hub-math .node-body canvas {
-    border-radius: 0 0 2px 2px;
-}
 
 /* ── LCD Stats Node (Hardware TFT display matching image) ──── */
 .lcd-pcb {
@@ -1476,4 +1273,125 @@ body.zoomed-out.is-dragging #app-viewport {
     background: rgba(0,0,0,0.7);
     padding: 2px 0;
     border-radius: 2px;
+}
+
+/* ── Layer 1: resume sheet → CS card ── */
+#resume-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    overflow-y: auto;
+    background: #141418;
+    perspective: 1600px;
+    transition: opacity .4s ease-out;
+}
+#resume-layer.hidden { opacity: 0; pointer-events: none; }
+.resume-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(20, 20, 24, .85);
+}
+.resume-btn {
+    font: 14px 'ArialPixel', Tahoma, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid;
+    border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light);
+    padding: 6px 12px;
+    cursor: pointer;
+    text-decoration: none;
+    line-height: 1.2;
+}
+.resume-btn:hover { color: var(--accent); }
+.resume-btn:active { border-color: var(--border-dark) var(--border-light) var(--border-light) var(--border-dark); }
+.resume-enter { color: var(--accent); }
+#resume-card3d {
+    position: relative;
+    max-width: 816px;
+    margin: 16px auto 48px;
+    transform-style: preserve-3d;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+#resume-card3d.dragging { cursor: grabbing; }
+#resume-card3d.snapping { transition: transform .5s cubic-bezier(.2, .9, .3, 1); }
+#resume-card3d a { user-select: text; }
+#resume-sheet {
+    position: relative;
+    margin: 0;
+    padding: 48px 56px;
+    background: #fff;
+    color: #111;
+    font-family: 'CMU Serif', 'Latin Modern Roman', 'Computer Modern', Georgia, 'Times New Roman', serif;
+    font-variant-numeric: lining-nums; /* Georgia's old-style 0 reads as "o" */
+    font-size: 14px;
+    line-height: 1.32;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-sizing: border-box;
+}
+#resume-sheet a { color: inherit; text-decoration: none; }
+#resume-sheet .rs-head { text-align: center; }
+#resume-sheet .rs-name { font-size: 34px; font-weight: normal; font-variant: small-caps; margin: 0; }
+#resume-sheet .rs-tagline, #resume-sheet .rs-contact { font-size: 13px; margin: 2px 0; }
+#resume-sheet h2 { font-size: 18px; font-weight: normal; margin: 12px 0 4px; border-bottom: 1px solid #111; }
+#resume-sheet .rs-row { display: flex; justify-content: space-between; gap: 12px; }
+#resume-sheet .rs-sub { font-size: 13px; }
+#resume-sheet ul { margin: 2px 0 4px; padding-left: 18px; }
+#resume-sheet ul li { list-style: "– "; }
+#resume-sheet .rs-bullets li { list-style: disc; }
+#resume-sheet .rs-skills { padding-left: 8px; }
+#resume-sheet .rs-skills li { list-style: none; }
+.resume-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--secondary-bg);
+    border: 2px solid;
+    border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.resume-note {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 30vh; /* JS overrides */
+    margin: 0;
+    padding: 0 24px;
+    text-align: center;
+    font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+    font-size: 38px;
+    line-height: 1.4;
+    color: var(--accent);
+    transform: rotate(-4deg);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1.4s steps(28, end);
+}
+#resume-layer.flipped .resume-note { clip-path: inset(0 0 0 0); }
+.resume-smile { display: inline-block; transform: rotate(90deg) translateX(4px); }
+.resume-hint { margin-right: auto; align-self: center; font: 12px Tahoma, sans-serif; color: var(--text-3); }
+@media (max-width: 600px) {
+    #resume-layer { display: flex; flex-direction: column; }
+    #resume-card3d { margin: 8px; order: 1; }
+    #resume-sheet { padding: 24px 16px; font-size: 12.5px; }
+    #resume-sheet .rs-name { font-size: 26px; }
+    #resume-sheet .rs-row { flex-wrap: wrap; gap: 0 8px; }
+    .resume-bar { justify-content: center; position: sticky; bottom: 0; top: auto; order: 2; }
+    .resume-note { font-size: 26px; }
+    .resume-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .resume-note { transition: none; }
+    #resume-card3d.snapping { transition: none; }
 }

@@ -20,3 +20,25 @@ To make matters worse, because the exact target content for the CSS chunk wasn't
 
 **Lesson Learned:**
 Never try to combine replacements for multiple different files into a single `multi_replace_file_content` call. Always make separate tool calls for separate files. Pay close attention to the `TargetFile` parameter. Always check the unified diff in the tool response carefully, especially if the system prints the "We did our best to apply changes despite some inaccuracies" warning.
+
+## Incident: Function signature accidentally sliced during multi_replace_file_content
+**Date:** 2026-08-25
+**Details:**
+While implementing the GitHub Issues & PRs panel (`initIssuesDialog`), I specified a replacement chunk in `src/script.js` targeting the lines directly above `renderCalendarGrid`.
+
+Because the `TargetContent` in `multi_replace_file_content` overlapped into line 140 (`// ── Calendar grid renderer...`), the replacement omitted the `function renderCalendarGrid(contributions, scheme) {` signature line.
+
+This left raw statements (`var grid = document.createElement('div'); ...`) outside any function body in `script.js`. When the browser loaded `script.js`, it threw `ReferenceError: contributions is not defined` immediately on script parse, halting JS execution before `DOMContentLoaded` timer could trigger `introOverlay.classList.add('hidden')`.
+
+**Impact:**
+- `script.js` failed to execute on load.
+- The portfolio site became permanently frozen on the intro video screen (`intro.webm`).
+
+**Resolution:**
+- Diagnosed the script load failure by inspecting function bounds around `initIssuesDialog`.
+- Restored `function renderCalendarGrid(contributions, scheme)` signature line via `replace_file_content`.
+- Ran `node -c src/script.js` to syntax-verify JS execution.
+
+**Lesson Learned:**
+Always run `node -c src/script.js` immediately after applying code edits to verify syntactical validity before reporting completion. Ensure target content boundaries in replacement chunks include full function headers.
+

@@ -9,17 +9,145 @@
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/ekmas/cs16.css@main/css/cs16.min.css">
     <link rel="stylesheet" type="text/css" href="styles.css">
     <link rel="preload" href="images/background.png" as="image" fetchpriority="high">
-    <link rel="preload" href="images/me1.jpg" as="image" fetchpriority="high">
-    <link rel="preload" href="images/me2.jpg" as="image" fetchpriority="high">
-    <link rel="preload" href="images/me3.jpg" as="image" fetchpriority="high">
-    <link rel="preload" href="images/me4.jpg" as="image" fetchpriority="high">
     <link rel="preload" href="sounds/menu_click.wav" as="audio" type="audio/wav" fetchpriority="high">
     <link rel="preload" href="sounds/window_close.wav" as="audio" type="audio/wav" fetchpriority="high">
 </head>
 
 <body>
+    <!-- Layer 1: resume (landing). Card faces are filled from this sheet by script.js -->
+    <div id="resume-layer">
+        <nav class="resume-bar">
+            <span class="resume-hint">Drag the resume to flip it &#8635;</span>
+            <a class="resume-btn" href="resume.pdf" download="Wahab_Shaikh_Resume.pdf">PDF</a>
+            <button class="resume-btn" type="button" id="resume-manual">Manual</button>
+            <button class="resume-btn resume-enter" type="button" id="resume-flip-btn">Flip &#8635;</button>
+        </nav>
+
+        <div id="resume-card3d">
+        <article id="resume-sheet">
+            <header class="rs-head">
+                <h1 class="rs-name">Wahab Shafi Shaikh</h1>
+                <p class="rs-tagline">Artificial Intelligence &amp; Data Science &mdash; Applied AI/ML &mdash; Software Engineering</p>
+                <p class="rs-contact">Mumbai, Maharashtra, India | <a href="mailto:shaikhwahabshafi@gmail.com">shaikhwahabshafi@gmail.com</a></p>
+                <p class="rs-contact">
+                    <a href="https://linkedin.com/in/wahabshafishaikh" target="_blank" rel="noopener">linkedin.com/in/wahabshafishaikh</a> |
+                    <a href="https://github.com/000wahab000" target="_blank" rel="noopener">github.com/000wahab000</a> |
+                    <a href="https://leetcode.com/u/wahab_shaikjh" target="_blank" rel="noopener">leetcode.com/u/wahab_shaikjh</a>
+                </p>
+            </header>
+
+            <section>
+                <h2>Education</h2>
+                <div class="rs-entry">
+                    <div class="rs-row"><b>Vivekanand Education Society&rsquo;s Institute of Technology</b><b>2025 Present</b></div>
+                    <div class="rs-row rs-sub"><i>B.Tech. in Artificial Intelligence and Data Science</i><i>Mumbai, Maharashtra</i></div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Experience</h2>
+                <div class="rs-entry">
+                    <div class="rs-row"><b>AI CoLegion VESIT</b><b>2026 Present</b></div>
+                    <div class="rs-row rs-sub"><i>Jr. Technical Officer</i><i>Mumbai, Maharashtra</i></div>
+                    <ul>
+                        <li>Contribute to AI and software projects involving implementation, debugging, documentation, and Git-based collaboration.</li>
+                        <li>Work across React, TypeScript, Python, LLM APIs, REST APIs, and deployment tooling on team projects.</li>
+                    </ul>
+                </div>
+                <div class="rs-entry">
+                    <div class="rs-row"><b>Open Source</b><b>2026 Present</b></div>
+                    <div class="rs-row rs-sub"><i>Contributor</i><i>Remote</i></div>
+                    <ul>
+                        <li>Submitted 20+ pull requests covering documentation fixes, bug fixes, and implementation changes across public repositories.</li>
+                        <li>Contributed to projects including Eclipse Collections, igv.js, MiniSearch, 3Blue1Brown, and FitMart.</li>
+                    </ul>
+                </div>
+                <div class="rs-entry">
+                    <div class="rs-row"><b>VESLang Circle VESIT</b><b>Sep 2026 Present</b></div>
+                    <div class="rs-row rs-sub"><i>Jr. Writer</i><i>Kurla, Mumbai</i></div>
+                    <ul>
+                        <li>Write for VESLang Circle, VESIT&rsquo;s public-speaking society, producing scripts and content for club sessions and events.</li>
+                        <li>Built content for the club&rsquo;s First-Year Induction, developing material to orient and engage incoming students.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2>Projects</h2>
+                <div class="rs-entry" data-project>
+                    <div class="rs-row"><span><b>Evolution Artificial Life Simulation</b> | <i>Python, PyTorch, Pymunk, Flask</i></span></div>
+                    <ul>
+                        <li>Built a 2D quadruped that learns locomotion through genetic evolution rather than gradient-based reinforcement learning.</li>
+                        <li>Designed a 15 &rarr; 16 &rarr; 4 neural controller using body state, leg state, and sine/cosine CPG timing signals.</li>
+                        <li>Implemented elite selection, uniform crossover, Gaussian mutation, fitness evaluation, and parallel CPU rollouts.</li>
+                        <li>Debugged reward exploitation by changing morphology, friction, termination conditions, and forward-progress weighting.</li>
+                    </ul>
+                </div>
+                <div class="rs-entry" data-project>
+                    <div class="rs-row"><span><b>AskVES AI Assistant for VESIT Campus</b> | <i>RAG, Groq, Gemini, React, TypeScript, Supabase</i></span></div>
+                    <ul>
+                        <li>Built a campus Q&amp;A assistant using retrieval-augmented generation and LLM APIs for institution-specific queries.</li>
+                        <li>Implemented frontend, authentication, retrieval, context construction, API integration, and structured data workflows.</li>
+                        <li>Reduced unnecessary context processing and bounded conversation history to address response-latency issues.</li>
+                        <li>Traced production authentication failures through API responses and backend router control flow; received special recognition at a student technology event.</li>
+                    </ul>
+                </div>
+                <div class="rs-entry" data-project>
+                    <div class="rs-row"><span><b>Draw-C-AI Local Vision Classifier</b> | <i>Python, FastAPI, KNN, ResNet-18</i></span></div>
+                    <ul>
+                        <li>Built a browser-based drawing classifier using fully local inference without an external inference API.</li>
+                        <li>Implemented pixel KNN and ResNet-18 embedding KNN for raw- and feature-space classification.</li>
+                        <li>Built a FastAPI service with prediction/health endpoints, cached embeddings, JSON training data, and experimental CNN/ViT/ConvNeXt pipelines.</li>
+                    </ul>
+                </div>
+                <div class="rs-entry" data-project>
+                    <div class="rs-row"><span><b>Urban Flood Nowcasting System</b> | <i>React, TypeScript, FastAPI, NetworkX, Leaflet</i></span></div>
+                    <ul>
+                        <li>Built a geospatial flood-intelligence application combining environmental data, maps, APIs, and graph-based analysis.</li>
+                        <li>Implemented React/TypeScript and Leaflet frontend components with a Python/FastAPI backend and NetworkX analysis.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2>Achievements</h2>
+                <ul class="rs-bullets">
+                    <li data-stat="LeetCode|160+ solved|1400 rating"><b>LeetCode:</b> 160+ problems solved; 1400 contest rating; 100-day activity badge.</li>
+                    <li data-stat="GitHub|500+ contribs|20+ PRs"><b>GitHub:</b> 500+ contributions in the last year across personal and open-source repositories.</li>
+                    <li><b>AI / Research:</b> Selected for a scholarship-supported AI research program; participated in applied AI hackathons.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Technical Skills</h2>
+                <ul class="rs-skills">
+                    <li data-skill><b>Languages:</b> <span>Python, Java, C, JavaScript, TypeScript, SQL, HTML/CSS</span></li>
+                    <li data-skill><b>AI/ML:</b> <span>PyTorch, Transformers, RAG, LLM APIs, Computer Vision, KNN, Embeddings, Neural Networks, Evolutionary Algorithms</span></li>
+                    <li data-skill><b>Frameworks:</b> <span>React, FastAPI, Flask, OpenCV, Tailwind CSS</span></li>
+                    <li data-skill><b>Infrastructure:</b> <span>Git, GitHub, Docker, Linux, AWS, Firebase, Supabase, REST APIs, SSE, GitHub Actions</span></li>
+                </ul>
+            </section>
+        </article>
+        <div class="resume-back" aria-hidden="true"><p class="resume-note">Thanks for reading!<br>Now let&rsquo;s see what I actually build <span class="resume-smile">:D</span></p></div>
+        </div>
+
+        <!-- Card shell: faces are empty here and get filled from #resume-sheet at runtime -->
+        <div id="resume-card-stage" hidden>
+            <div id="resume-card" role="button" tabindex="0" aria-label="Flip card">
+                <div class="rc-face rc-front"></div>
+                <div class="rc-face rc-back"></div>
+            </div>
+            <div class="resume-card-actions">
+                <button class="resume-btn" type="button" id="resume-unpack">&larr; Resume</button>
+                <button class="resume-btn" type="button" id="resume-flip">Flip</button>
+                <button class="resume-btn resume-enter" type="button" id="resume-enter-2">Enter &rarr;</button>
+            </div>
+        </div>
+    </div>
+    <div id="manual-layer" hidden></div>
+
     <div id="intro-overlay">
-        <video id="intro-video" autoplay muted playsinline
+        <video id="intro-video" muted playsinline
             aria-label="Classic Valve intro meshed with Dwayne Johnson eyebrow raise">
             <source src="images/intro.webm" type="video/webm">
             <p>Your browser doesn't support HTML video. This should be classic Valve intro meshed with Dwayne Johnson
@@ -27,7 +155,6 @@
         </video>
     </div>
 
-    <div id="dialog-backdrop" class="hidden"></div>
     <div id="grid-canvas"></div>
 
     <div id="app-viewport">
@@ -35,6 +162,7 @@
             <div class="menu">
                 <a class="menu-item" data-section="new-game">New game</a>
                 <a class="menu-item" data-section="find-servers">Find servers</a>
+                <a class="menu-item" data-section="issues">Issues &amp; PRs</a>
                 <a class="menu-item" data-section="options">Options</a>
                 <a class="menu-item" data-section="quit">Quit</a>
                 <a class="menu-item" data-section="workings">See The Workings</a>
@@ -49,7 +177,10 @@
                     <div class="icon"></div>
                     <p class="text">Create Server</p>
                 </div>
-                <button class="cs-btn close"></button>
+                <div class="header-controls">
+                    <button class="cs-btn minimize" type="button" aria-label="Minimize"></button>
+                    <button class="cs-btn close"></button>
+                </div>
             </div>
             <div class="content">
                 <div class="cs-tabs">
@@ -70,7 +201,7 @@
                             I built an AI campus chatbot that won "Most Innovative Idea" at UniMerge 1.0, a
                             real-time
                             bot detection system for IRCTC Tatkal at a hackathon, and I contribute to open source
-                            projects like 3Blue1Brown Website , FitMart ( Parth Builds ) and my friends.<br />
+                            projects like 3Blue1Brown Website and my friends.<br />
                             <br />
                             I mostly work with Python and JavaScript, and whatever API makes the idea
                             possible.<br />
@@ -96,7 +227,10 @@
                     <div class="icon"></div>
                     <p class="text">Options</p>
                 </div>
-                <button class="cs-btn close"></button>
+                <div class="header-controls">
+                    <button class="cs-btn minimize" type="button" aria-label="Minimize"></button>
+                    <button class="cs-btn close"></button>
+                </div>
             </div>
             <div class="content options">
                 <div class="cs-tabs">
@@ -199,6 +333,9 @@
                     <div class="icon"></div>
                     <p class="text">Confirm</p>
                 </div>
+                <div class="header-controls">
+                    <button class="cs-btn minimize" type="button" aria-label="Minimize"></button>
+                </div>
             </div>
             <div class="content">
                 Do you really want to quit?<br>
@@ -218,7 +355,10 @@
                     <div class="icon"></div>
                     <p class="text">Certificates</p>
                 </div>
-                <button class="cs-btn close"></button>
+                <div class="header-controls">
+                    <button class="cs-btn minimize" type="button" aria-label="Minimize"></button>
+                    <button class="cs-btn close"></button>
+                </div>
             </div>
             <div class="content">
                 Certificates &amp; Participations
@@ -233,7 +373,10 @@
                     <div class="icon"></div>
                     <p class="text">Servers</p>
                 </div>
-                <button class="cs-btn close"></button>
+                <div class="header-controls">
+                    <button class="cs-btn minimize" type="button" aria-label="Minimize"></button>
+                    <button class="cs-btn close"></button>
+                </div>
             </div>
             <div class="content servers">
                 <div class="cs-tabs">
@@ -243,80 +386,81 @@
                         <div class="server-browser">
                             <div class="server-list-header">
                                 <div class="project-name-column cs-btn">Game</div>
-                                <div class="project-description-column cs-btn">Servers (8)</div>
+                                <div class="project-description-column cs-btn">Servers (12)</div>
                                 <div class="project-stack-column cs-btn">Players</div>
                                 <div class="project-status-column cs-btn">Status</div>
                             </div>
                             <div class="server-list">
-                                <div class="server-item" data-url="https://github.com/000wahab000">
-                                    <div class="project-name-column server-item-column">AskVES</div>
-                                    <div class="project-description-column server-item-column">AI chatbot for VESIT
-                                        students — answers campus queries via Gemini API. Won Most Innovative Idea
-                                        at
-                                        UniMerge 1.0</div>
-                                    <div class="project-stack-column server-item-column">Python, Flask, Gemini API
-                                    </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/Evolution">
+                                    <div class="project-name-column server-item-column">Evolution</div>
+                                    <div class="project-description-column server-item-column">Artificial life simulation exploring genetic mutation and emergent evolutionary behavior in a predefined ecosystem</div>
+                                    <div class="project-stack-column server-item-column">HTML, JS, Canvas</div>
                                     <div class="project-status-column server-item-column">Live</div>
                                 </div>
-                                <div class="server-item" data-url="https://github.com/000wahab000">
-                                    <div class="project-name-column server-item-column">Smart Tatkal</div>
-                                    <div class="project-description-column server-item-column">Honeypot-based
-                                        real-time
-                                        bot detection system for IRCTC Tatkal — built at FAR AWAY 2026 hackathon
-                                    </div>
-                                    <div class="project-stack-column server-item-column">FastAPI, React, Python
-                                    </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/UrbanFloodNowcasting">
+                                    <div class="project-name-column server-item-column">UrbanFloodNowcasting</div>
+                                    <div class="project-description-column server-item-column">High-resolution spatiotemporal nowcasting of urban flooding using deep recurrent neural networks (U-RNN architecture)</div>
+                                    <div class="project-stack-column server-item-column">TypeScript, Python, PyTorch</div>
                                     <div class="project-status-column server-item-column">Live</div>
+                                </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/Draw-C-Ai">
+                                    <div class="project-name-column server-item-column">Draw-C-Ai</div>
+                                    <div class="project-description-column server-item-column">Interactive AI canvas with real-time gesture/digit drawing and K-Nearest Neighbors (KNN) pattern recognition</div>
+                                    <div class="project-stack-column server-item-column">Python, Flask, Canvas API</div>
+                                    <div class="project-status-column server-item-column">Live</div>
+                                </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/LLM">
+                                    <div class="project-name-column server-item-column">LLM Architecture &amp; Tuning</div>
+                                    <div class="project-description-column server-item-column">Transformer architectures and Large Language Models built from scratch, tokenization pipelines, and custom fine-tuning</div>
+                                    <div class="project-stack-column server-item-column">Python, PyTorch, HuggingFace</div>
+                                    <div class="project-status-column server-item-column">Complete</div>
+                                </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/Research_Labs">
+                                    <div class="project-name-column server-item-column">Research Labs</div>
+                                    <div class="project-description-column server-item-column">First-principles implementations and experiments replicating breakthroughs from deep learning and AI research papers</div>
+                                    <div class="project-stack-column server-item-column">Jupyter, Python, PyTorch</div>
+                                    <div class="project-status-column server-item-column">WIP</div>
+                                </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/AskVES">
+                                    <div class="project-name-column server-item-column">AskVES</div>
+                                    <div class="project-description-column server-item-column">AI chatbot for VESIT students - answers campus queries via Gemini API. Won Most Innovative Idea at UniMerge 1.0</div>
+                                    <div class="project-stack-column server-item-column">TypeScript, Python, Gemini API</div>
+                                    <div class="project-status-column server-item-column">Live</div>
+                                </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/Smart-Tatkal-Guardian">
+                                    <div class="project-name-column server-item-column">Smart Tatkal</div>
+                                    <div class="project-description-column server-item-column">Honeypot-based real-time bot detection system for IRCTC Tatkal ticket bookings - built at FAR AWAY 2026 hackathon</div>
+                                    <div class="project-stack-column server-item-column">TypeScript, FastAPI, Python</div>
+                                    <div class="project-status-column server-item-column">Live</div>
+                                </div>
+                                <div class="server-item" data-url="https://github.com/000wahab000/Refino">
+                                    <div class="project-name-column server-item-column">Refino</div>
+                                    <div class="project-description-column server-item-column">Machine learning predictive analytics bot forecasting stock and commodity prices for oil refineries</div>
+                                    <div class="project-stack-column server-item-column">Python, ML, Pandas</div>
+                                    <div class="project-status-column server-item-column">Complete</div>
                                 </div>
                                 <div class="server-item" data-url="https://github.com/000wahab000/studysync-backend">
                                     <div class="project-name-column server-item-column">StudySync</div>
-                                    <div class="project-description-column server-item-column">Productivity platform
-                                        helping college students manage assignments, deadlines, and coursework</div>
+                                    <div class="project-description-column server-item-column">Productivity platform helping college students manage assignments, deadlines, and coursework</div>
                                     <div class="project-stack-column server-item-column">JS, Flask, Firebase</div>
                                     <div class="project-status-column server-item-column">Live</div>
                                 </div>
                                 <div class="server-item" data-url="https://github.com/000wahab000/autopilot-planner">
                                     <div class="project-name-column server-item-column">Autopilot Planner</div>
-                                    <div class="project-description-column server-item-column">Intelligent
-                                        study-planning app that auto-generates schedules based on tasks and
-                                        deadlines
-                                    </div>
-                                    <div class="project-stack-column server-item-column">Python, Flask, Gemini API
-                                    </div>
+                                    <div class="project-description-column server-item-column">Intelligent study-planning app that auto-generates schedules based on tasks, deadlines, and priorities</div>
+                                    <div class="project-stack-column server-item-column">Python, Flask, Gemini API</div>
                                     <div class="project-status-column server-item-column">Live</div>
                                 </div>
-                                <div class="server-item" data-url="https://github.com/000wahab000">
-                                    <div class="project-name-column server-item-column">GPT-2 Fine-Tune</div>
-                                    <div class="project-description-column server-item-column">Fine-tuned GPT-2 on
-                                        custom data — dataset prep, training, hyperparameter tuning, and eval</div>
-                                    <div class="project-stack-column server-item-column">Python, PyTorch,
-                                        HuggingFace
-                                    </div>
-                                    <div class="project-status-column server-item-column">Complete</div>
-                                </div>
-                                <div class="server-item"
-                                    data-url="https://github.com/000wahab000/Python-Passion-Project">
+                                <div class="server-item" data-url="https://github.com/000wahab000/Python-Passion-project">
                                     <div class="project-name-column server-item-column">Hand Tracking</div>
-                                    <div class="project-description-column server-item-column">Real-time hand
-                                        landmark
-                                        detection from webcam feed for gesture-based interaction</div>
+                                    <div class="project-description-column server-item-column">Real-time hand landmark detection from webcam feed for gesture-based interaction and collision detection</div>
                                     <div class="project-stack-column server-item-column">Python, OpenCV</div>
                                     <div class="project-status-column server-item-column">Complete</div>
                                 </div>
-                                <div class="server-item" data-url="https://github.com/000wahab000">
-                                    <div class="project-name-column server-item-column">Java Paint</div>
-                                    <div class="project-description-column server-item-column">Desktop paint app
-                                        with
-                                        free draw, shapes, and erase — academic OOP + GUI project</div>
-                                    <div class="project-stack-column server-item-column">Java, Swing</div>
-                                    <div class="project-status-column server-item-column">Complete</div>
-                                </div>
-                                <div class="server-item" data-url="https://github.com/000wahab000">
+                                <div class="server-item" data-url="https://github.com/000wahab000/StackRX">
                                     <div class="project-name-column server-item-column">StackRx</div>
-                                    <div class="project-description-column server-item-column">GitHub repo analyzer
-                                        that
-                                        prescribes a tech stack based on codebase patterns</div>
-                                    <div class="project-stack-column server-item-column">React</div>
+                                    <div class="project-description-column server-item-column">GitHub repository analyzer that inspects codebase patterns and prescribes optimized tech stacks</div>
+                                    <div class="project-stack-column server-item-column">React, Node.js</div>
                                     <div class="project-status-column server-item-column">WIP</div>
                                 </div>
                             </div>
@@ -324,6 +468,43 @@
                         <div class="server-actions">
                             <button type="button" class="cs-btn" id="refresh-btn">Refresh</button>
                             <button type="button" class="cs-btn" id="connect-btn" disabled>Connect</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="cs-dialog issues-dialog" id="issues-dialog">
+        <form method="dialog">
+            <div class="heading">
+                <div class="wrapper">
+                    <div class="icon"></div>
+                    <p class="text">GitHub Activity</p>
+                </div>
+                <div class="header-controls">
+                    <button class="cs-btn minimize" type="button" aria-label="Minimize"></button>
+                    <button class="cs-btn close"></button>
+                </div>
+            </div>
+            <div class="content servers">
+                <div class="cs-tabs">
+                    <input class="radiotab" name="issues-tabs" tabindex="1" type="radio" id="issues-tab" checked />
+                    <label class="label" for="issues-tab">Issues &amp; PRs</label>
+                    <div class="panel" tabindex="1">
+                        <div class="server-browser">
+                            <div class="server-list-header">
+                                <div class="project-name-column cs-btn">Repo</div>
+                                <div class="project-description-column cs-btn">Title</div>
+                                <div class="project-stack-column cs-btn">Type</div>
+                                <div class="project-status-column cs-btn">State</div>
+                            </div>
+                            <div class="issues-list server-list" id="issues-list">
+                                <div class="server-item"><div class="project-description-column server-item-column">⏳ Loading GitHub activity…</div></div>
+                            </div>
+                        </div>
+                        <div class="server-actions">
+                            <button type="button" class="cs-btn" id="refresh-issues-btn">Refresh</button>
                         </div>
                     </div>
                 </div>
@@ -351,8 +532,8 @@
             <div class="node-bar">Servers</div>
             <div class="node-body"></div>
         </div>
-        <div class="node hub-node" id="hub-math" data-part="math-canvas">
-            <div class="node-bar">3b1b Engine</div>
+        <div class="node hub-node" id="hub-issues" data-dialog="issues-dialog">
+            <div class="node-bar">Issues &amp; PRs</div>
             <div class="node-body"></div>
         </div>
         <div class="node hub-node" id="hub-lcd" data-part="lcd-stats">
@@ -388,11 +569,6 @@
             <div class="node-bar">Spraypaint</div>
             <div class="node-body"></div>
         </div>
-        <div class="node child-node" id="node-opt-music" data-dialog="options-dialog" data-part="music-section"
-            data-parent="hub-opt">
-            <div class="node-bar">Music</div>
-            <div class="node-body"></div>
-        </div>
         <div class="node child-node" id="node-opt-bio" data-dialog="options-dialog" data-part="bio"
             data-parent="hub-opt">
             <div class="node-bar">Bio</div>
@@ -423,83 +599,6 @@
         <div class="node child-node" id="node-opt-li" data-dialog="options-dialog" data-part="li-preview"
             data-parent="node-opt-bio">
             <div class="node-bar">LinkedIn</div>
-            <div class="node-body"></div>
-        </div>
-
-        <!-- GRANDCHILD NODES: Music Albums (parent: node-opt-music) -->
-        <div class="node child-node" id="node-music-luvsic" data-part="spotify" data-album="luvsic"
-            data-parent="node-opt-music">
-            <div class="node-bar">Luv(sic) Hexalogy</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-gnx" data-part="spotify" data-album="gnx"
-            data-parent="node-opt-music">
-            <div class="node-bar">GNX</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-chromakopia" data-part="spotify" data-album="chromakopia"
-            data-parent="node-opt-music">
-            <div class="node-bar">Chromakopia</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-bully" data-part="spotify" data-album="bully"
-            data-parent="node-opt-music">
-            <div class="node-bar">BULLY</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-graduation" data-part="spotify" data-album="graduation"
-            data-parent="node-opt-music">
-            <div class="node-bar">Graduation</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-okcomputer" data-part="spotify" data-album="okcomputer"
-            data-parent="node-opt-music">
-            <div class="node-bar">OK Computer</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-inrainbows" data-part="spotify" data-album="inrainbows"
-            data-parent="node-opt-music">
-            <div class="node-bar">In Rainbows</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-letsstart" data-part="spotify" data-album="letsstart"
-            data-parent="node-opt-music">
-            <div class="node-bar">Let's Start Here.</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-grengjai" data-part="spotify" data-album="grengjai"
-            data-parent="node-opt-music">
-            <div class="node-bar">The Greng Jai Piece</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-snowfall" data-part="spotify" data-album="snowfall"
-            data-parent="node-opt-music">
-            <div class="node-bar">Snowfall</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-lsd" data-part="spotify" data-album="lsd"
-            data-parent="node-opt-music">
-            <div class="node-bar">At.Long.Last.A$AP</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-mac" data-part="spotify" data-album="mac"
-            data-parent="node-opt-music">
-            <div class="node-bar">Rock &amp; Roll Night Club</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-brittle" data-part="spotify" data-album="brittle"
-            data-parent="node-opt-music">
-            <div class="node-bar">Brittle Bones Nicky</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-mystery" data-part="spotify" data-album="mystery"
-            data-parent="node-opt-music">
-            <div class="node-bar">???</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-music-tootime" data-part="spotify" data-album="tootime"
-            data-parent="node-opt-music">
-            <div class="node-bar">TOOTIMETOOTIMETOOTIME</div>
             <div class="node-body"></div>
         </div>
 
@@ -534,47 +633,6 @@
         <div class="node child-node" id="node-srv-acts" data-dialog="servers-dialog" data-part="actions"
             data-parent="hub-srv">
             <div class="node-bar">Actions</div>
-            <div class="node-body"></div>
-        </div>
-        <!-- CHILD NODES: Servers — Projects -->
-        <div class="node child-node" id="node-srv-askves" data-dialog="servers-dialog" data-part="project"
-            data-project="askves" data-parent="hub-srv">
-            <div class="node-bar">AskVES</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-srv-tatkal" data-dialog="servers-dialog" data-part="project"
-            data-project="tatkal" data-parent="hub-srv">
-            <div class="node-bar">Smart Tatkal</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-srv-studysync" data-dialog="servers-dialog" data-part="project"
-            data-project="studysync" data-parent="hub-srv">
-            <div class="node-bar">StudySync</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-srv-autopilot" data-dialog="servers-dialog" data-part="project"
-            data-project="autopilot" data-parent="hub-srv">
-            <div class="node-bar">Autopilot Planner</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-srv-gpt2" data-dialog="servers-dialog" data-part="project"
-            data-project="gpt2" data-parent="hub-srv">
-            <div class="node-bar">GPT-2 Fine-Tune</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-srv-hand" data-dialog="servers-dialog" data-part="project"
-            data-project="hand" data-parent="hub-srv">
-            <div class="node-bar">Hand Tracking</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-srv-java" data-dialog="servers-dialog" data-part="project"
-            data-project="java" data-parent="hub-srv">
-            <div class="node-bar">Java Paint</div>
-            <div class="node-body"></div>
-        </div>
-        <div class="node child-node" id="node-srv-stackrx" data-dialog="servers-dialog" data-part="project"
-            data-project="stackrx" data-parent="hub-srv">
-            <div class="node-bar">StackRx</div>
             <div class="node-body"></div>
         </div>
         <!-- HUB NODE: Certificates -->
